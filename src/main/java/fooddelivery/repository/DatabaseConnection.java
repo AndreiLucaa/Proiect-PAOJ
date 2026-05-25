@@ -5,24 +5,36 @@ import java.nio.charset.StandardCharsets;
 import java.sql.*;
 
 /**
- * Singleton pentru conexiunea la baza de date H2.
+ * Singleton pentru conexiunea la baza de date MySQL (Docker).
  * Initializeaza schema la prima conectare.
  */
 public class DatabaseConnection {
     private static DatabaseConnection instance;
     private Connection connection;
 
-    private static final String URL = "jdbc:h2:./fooddelivery_db;DB_CLOSE_ON_EXIT=TRUE";
-    private static final String USER = "sa";
-    private static final String PASSWORD = "";
+    private static final String URL = "jdbc:mysql://localhost:3306/fooddelivery?useSSL=false&allowPublicKeyRetrieval=true&serverTimezone=UTC";
+    private static final String USER = "fooduser";
+    private static final String PASSWORD = "foodpass";
 
     private DatabaseConnection() {
-        try {
-            connection = DriverManager.getConnection(URL, USER, PASSWORD);
-            initializeSchema();
-            System.out.println("[DB] Conexiune la baza de date stabilita cu succes.");
-        } catch (SQLException e) {
-            throw new RuntimeException("Eroare la conectarea la baza de date: " + e.getMessage(), e);
+        int maxRetries = 10;
+        for (int i = 1; i <= maxRetries; i++) {
+            try {
+                connection = DriverManager.getConnection(URL, USER, PASSWORD);
+                initializeSchema();
+                System.out.println("conexiunea la MySQL stabilita cu succes");
+                return;
+            } catch (SQLException e) {
+                if (i == maxRetries) {
+                    throw new RuntimeException(
+                            "nu s-a putut conecta la MySQL dupa " + maxRetries + " incercari: " + e.getMessage(), e);
+                }
+                System.out.println("asteptare MySQL... (" + i + "/" + maxRetries + ")");
+                try {
+                    Thread.sleep(2000);
+                } catch (InterruptedException ignored) {
+                }
+            }
         }
     }
 
@@ -41,7 +53,7 @@ public class DatabaseConnection {
         try {
             InputStream is = getClass().getClassLoader().getResourceAsStream("schema.sql");
             if (is == null) {
-                throw new RuntimeException("Nu s-a gasit fisierul schema.sql");
+                throw new RuntimeException("nu s-a gasit fisierul schema.sql");
             }
             String schema = new String(is.readAllBytes(), StandardCharsets.UTF_8);
             Statement stmt = connection.createStatement();
@@ -53,7 +65,7 @@ public class DatabaseConnection {
             }
             stmt.close();
         } catch (Exception e) {
-            throw new RuntimeException("Eroare la initializarea schemei: " + e.getMessage(), e);
+            throw new RuntimeException("eroare la initializarea schemei: " + e.getMessage(), e);
         }
     }
 
@@ -61,10 +73,10 @@ public class DatabaseConnection {
         try {
             if (connection != null && !connection.isClosed()) {
                 connection.close();
-                System.out.println("[DB] Conexiune inchisa.");
+                System.out.println("conexiunea la MySQL a fost inchisa");
             }
         } catch (SQLException e) {
-            System.err.println("Eroare la inchiderea conexiunii: " + e.getMessage());
+            System.err.println("eroare la inchiderea conexiunii " + e.getMessage());
         }
     }
 }

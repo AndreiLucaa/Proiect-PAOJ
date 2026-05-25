@@ -41,12 +41,16 @@ public class OrderService {
      * @param restaurantId ID-ul restaurantului
      * @param itemQuantities Map<menuItemId, quantity>
      */
-    public Order placeOrder(int customerId, int restaurantId, Map<Integer, Integer> itemQuantities) {
+    public Order placeOrder(int customerId, int restaurantId, Map<Integer, Integer> itemQuantities, int pointsToUse) {
         if (itemQuantities == null || itemQuantities.isEmpty()) {
             throw new InvalidInputException("Comanda trebuie sa contina cel putin un produs.");
         }
 
         Customer customer = customerService.getCustomer(customerId);
+        if (pointsToUse > customer.getLoyaltyPoints()) {
+            throw new InvalidInputException("Puncte de loialitate insuficiente.");
+        }
+
         Restaurant restaurant = restaurantService.getRestaurant(restaurantId);
 
         List<OrderItem> items = new ArrayList<>();
@@ -59,7 +63,14 @@ public class OrderService {
         }
 
         Order order = new Order(customer, restaurant, items);
-        order.setTotalPrice(order.calculateTotal());
+        double subtotal = order.calculateTotal();
+        double discount = pointsToUse / 10.0;
+        double finalTotal = Math.max(0, subtotal - discount);
+        order.setTotalPrice(finalTotal);
+
+        if (pointsToUse > 0) {
+            customerService.deductLoyaltyPoints(customerId, pointsToUse);
+        }
 
         // Auto-assign available courier
         List<Courier> available = courierService.getAvailableCouriers();
@@ -72,8 +83,8 @@ public class OrderService {
         orderRepo.save(order);
         orderCache.put(order.getId(), order);
 
-        // Add loyalty points (1 point per 10 RON)
-        customerService.addLoyaltyPoints(customerId, (int)(order.getTotalPrice() / 10));
+        // Add loyalty points (1 point per 10 RON) for the remaining amount
+        customerService.addLoyaltyPoints(customerId, (int)(finalTotal / 10));
 
         auditService.log("PLASEAZA_COMANDA");
         return order;

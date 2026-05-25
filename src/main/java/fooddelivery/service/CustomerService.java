@@ -56,4 +56,10 @@ public class CustomerService {
         c.addLoyaltyPoints(points);
         customerRepo.update(c);
     }
+
+    public void deductLoyaltyPoints(int customerId, int points) {
+        Customer c = getCustomer(customerId);
+        c.deductLoyaltyPoints(points);
+        customerRepo.update(c);
+    }
 }

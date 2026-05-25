@@ -23,7 +23,7 @@ public class AddressRepository {
                 address.setId(keys.getInt(1));
             }
         } catch (SQLException e) {
-            throw new RuntimeException("Eroare la salvarea adresei: " + e.getMessage(), e);
+            throw new RuntimeException("eroare la salvarea adresei " + e.getMessage(), e);
         }
         return address;
     }
@@ -38,7 +38,7 @@ public class AddressRepository {
                         rs.getString("city"), rs.getString("zip_code"), rs.getString("details"));
             }
         } catch (SQLException e) {
-            throw new RuntimeException("Eroare la cautarea adresei: " + e.getMessage(), e);
+            throw new RuntimeException("eroare la cautarea adresei " + e.getMessage(), e);
         }
         return null;
     }

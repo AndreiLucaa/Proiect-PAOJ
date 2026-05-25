@@ -53,12 +53,12 @@ public class Main {
                     case 14 -> salesReport();
                     case 15 -> filterOrdersByStatus();
                     case 0 -> running = false;
-                    default -> System.out.println("⚠ Optiune invalida. Incercati din nou.");
+                    default -> System.out.println("Optiune invalida. Incercati din nou.");
                 }
             } catch (EntityNotFoundException | InvalidInputException e) {
-                System.out.println("⚠ Eroare: " + e.getMessage());
+                System.out.println("    Eroare: " + e.getMessage());
             } catch (Exception e) {
-                System.out.println("⚠ Eroare neasteptata: " + e.getMessage());
+                System.out.println("Eroare neasteptata: " + e.getMessage());
             }
 
             if (running) {
@@ -68,27 +68,28 @@ public class Main {
         }
 
         DatabaseConnection.getInstance().closeConnection();
-        System.out.println("La revedere! 👋");
+        System.out.println("La revedere!");
+        System.exit(0);
     }
 
     private static void printMenu() {
         System.out.println("\n MENIU");
-        System.out.println("  1.  Adauga restaurant");
-        System.out.println("  2.  Adauga produs in meniu");
-        System.out.println("  3.  Adauga client");
-        System.out.println("  4.  Adauga curier");
-        System.out.println("  5.  Plaseaza comanda");
-        System.out.println("  6.  Vizualizare status comanda");
-        System.out.println("  7.  Actualizare status comanda");
-        System.out.println("  8.  Anulare comanda");
-        System.out.println("  9.  Cauta restaurante dupa tip bucatarie");
-        System.out.println("  10. Vizualizare meniu restaurant");
-        System.out.println("  11. Adauga recenzie");
-        System.out.println("  12. Top restaurante dupa rating");
-        System.out.println("  13. Vizualizare livrari curier");
-        System.out.println("  14. Raport vanzari restaurant");
-        System.out.println("  15. Filtrare comenzi dupa status");
-        System.out.println("  0.  Iesire");
+        System.out.println("1. Adauga restaurant");
+        System.out.println("2. Adauga produs in meniu");
+        System.out.println("3. Adauga client");
+        System.out.println("4. Adauga curier");
+        System.out.println("5. Plaseaza comanda");
+        System.out.println("6. Vizualizare status comanda");
+        System.out.println("7. Actualizare status comanda");
+        System.out.println("8. Anulare comanda");
+        System.out.println("9. Cauta restaurante dupa tip bucatarie");
+        System.out.println("10. Vizualizare meniu restaurant");
+        System.out.println("11. Adauga recenzie");
+        System.out.println("12. Top restaurante dupa rating");
+        System.out.println("13. Vizualizare livrari curier");
+        System.out.println("14. Raport vanzari restaurant");
+        System.out.println("15. Filtrare comenzi dupa status");
+        System.out.println("0. Iesire");
     }
 
     // adaug restaurant
@@ -100,7 +101,7 @@ public class Main {
         String zip = readString("Cod postal: ");
         CuisineType cuisine = selectCuisineType();
         Restaurant r = restaurantService.addRestaurant(name, street, city, zip, cuisine);
-        System.out.println("✅0 Restaurant adaugat: " + r.getDisplayInfo());
+        System.out.println("Restaurant adaugat: " + r.getDisplayInfo());
     }
 
     // adaug produs in meniu
@@ -110,10 +111,10 @@ public class Main {
         int restaurantId = readInt("ID restaurant: ");
         String name = readString("Nume produs: ");
         String description = readString("Descriere: ");
-        double price = readDouble("Pret (RON): ");
-        String category = readString("Categorie (Aperitiv/Fel principal/Desert/Bautura): ");
+        double price = readDouble("Pret(Lei): ");
+        String category = readString("Categorie: ");
         MenuItem item = restaurantService.addMenuItem(restaurantId, name, description, price, category);
-        System.out.println("✅ Produs adaugat: " + item.getDisplayInfo());
+        System.out.println("Produs adaugat: " + item.getDisplayInfo());
     }
 
     // adaug client
@@ -126,7 +127,7 @@ public class Main {
         String city = readString("Oras: ");
         String zip = readString("Cod postal: ");
         Customer c = customerService.addCustomer(name, email, phone, street, city, zip);
-        System.out.println("✅ Client adaugat: " + c.getDisplayInfo());
+        System.out.println("Client adaugat: " + c.getDisplayInfo());
     }
 
     // adaug curier
@@ -139,7 +140,7 @@ public class Main {
         String city = readString("Oras: ");
         VehicleType vehicle = selectVehicleType();
         Courier c = courierService.addCourier(name, email, phone, street, city, vehicle);
-        System.out.println("✅ Curier adaugat: " + c.getDisplayInfo());
+        System.out.println("Curier adaugat: " + c.getDisplayInfo());
     }
 
     // plaseaza comanda
@@ -149,7 +150,7 @@ public class Main {
         // clientii disponibili
         TreeSet<Customer> customers = customerService.getAllCustomersSorted();
         if (customers.isEmpty()) {
-            System.out.println("⚠ Nu exista clienti. Adaugati unul mai intai.");
+            System.out.println("Nu exista clienti. Adaugati unul mai intai.");
             return;
         }
         System.out.println("Clienti disponibili:");
@@ -164,7 +165,7 @@ public class Main {
         // meniul restaurantului
         List<MenuItem> menu = restaurantService.getMenu(restaurantId);
         if (menu.isEmpty()) {
-            System.out.println("⚠ Meniul este gol.");
+            System.out.println("Meniul este gol.");
             return;
         }
         System.out.println("\nMeniu:");
@@ -182,17 +183,37 @@ public class Main {
         }
 
         if (items.isEmpty()) {
-            System.out.println("⚠ Comanda anulata - niciun produs selectat.");
+            System.out.println("Comanda anulata - niciun produs selectat.");
             return;
+        }
+
+        Customer customer = customerService.getCustomer(customerId);
+        int availablePoints = customer.getLoyaltyPoints();
+        int pointsToUse = 0;
+
+        if (availablePoints >= 10) {
+            System.out.println("\nAi " + availablePoints + " puncte de loialitate (10 puncte = 1 RON reducere).");
+            String ans = readString("Vrei sa folosesti puncte pentru reducere? [da/nu]: ");
+            if (ans.equalsIgnoreCase("da")) {
+                int pts = readInt("Cate puncte vrei sa folosesti? ");
+                if (pts > availablePoints) {
+                    System.out.println("Ai doar " + availablePoints + " puncte. Se vor folosi toate.");
+                    pointsToUse = availablePoints;
+                } else if (pts < 0) {
+                    pointsToUse = 0;
+                } else {
+                    pointsToUse = pts;
+                }
+            }
         }
 
         // metoda de plata
         PaymentMethod method = selectPaymentMethod();
 
-        Order order = orderService.placeOrder(customerId, restaurantId, items);
+        Order order = orderService.placeOrder(customerId, restaurantId, items, pointsToUse);
         paymentService.processPayment(order.getId(), method);
 
-        System.out.println("✅ Comanda plasata cu succes!");
+        System.out.println("Comanda plasata cu succes!");
         System.out.println(order.getDisplayInfo());
         System.out.println("Produse comandate:");
         order.getItems().forEach(i -> System.out.println(i.toString()));
@@ -219,18 +240,18 @@ public class Main {
         }
         int idx = readInt("Selectati noul status (1-" + statuses.length + "): ");
         if (idx < 1 || idx > statuses.length) {
-            System.out.println("⚠ Index invalid.");
+            System.out.println("Index invalid.");
             return;
         }
         orderService.updateOrderStatus(orderId, statuses[idx - 1]);
-        System.out.println("✅ Status actualizat la: " + statuses[idx - 1].getDisplayName());
+        System.out.println("Status actualizat la: " + statuses[idx - 1].getDisplayName());
     }
 
     // anulare comanda
     private static void cancelOrder() {
         int orderId = readInt("ID comanda de anulat: ");
         orderService.cancelOrder(orderId);
-        System.out.println("✅ Comanda #" + orderId + " a fost anulata.");
+        System.out.println("Comanda #" + orderId + " a fost anulata.");
     }
 
     // cauta restaurante dupa tip bucatarie
@@ -268,7 +289,7 @@ public class Main {
         int rating = readInt("Rating (1-5): ");
         String comment = readString("Comentariu: ");
         Review review = reviewService.addReview(customerId, restaurantId, rating, comment);
-        System.out.println("✅ Recenzie adaugata: " + review.getDisplayInfo());
+        System.out.println("Recenzie adaugata: " + review.getDisplayInfo());
     }
 
     // top restaurante dupa rating
@@ -322,7 +343,7 @@ public class Main {
         }
         int idx = readInt("Optiune: ");
         if (idx < 1 || idx > statuses.length) {
-            System.out.println("⚠ Index invalid.");
+            System.out.println("Index invalid.");
             return;
         }
         List<Order> orders = orderService.getOrdersByStatus(statuses[idx - 1]);
@@ -399,7 +420,7 @@ public class Main {
                 String line = scanner.nextLine().trim();
                 return Integer.parseInt(line);
             } catch (NumberFormatException e) {
-                System.out.println("⚠ Introduceti un numar valid.");
+                System.out.println("Introduceti un numar valid.");
             }
         }
     }
@@ -411,7 +432,7 @@ public class Main {
                 String line = scanner.nextLine().trim();
                 return Double.parseDouble(line);
             } catch (NumberFormatException e) {
-                System.out.println("⚠ Introduceti un numar valid.");
+                System.out.println("Introduceti un numar valid.");
             }
         }
     }
