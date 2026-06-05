@@ -7,7 +7,6 @@ import fooddelivery.exception.*;
 
 import java.util.*;
 
-//clasa principala
 public class Main {
     private static final Scanner scanner = new Scanner(System.in);
     private static RestaurantService restaurantService;
@@ -20,7 +19,6 @@ public class Main {
     public static void main(String[] args) {
         System.out.println("FOOD DELIVERY SYSTEM");
 
-        // Initialize database and services
         DatabaseConnection.getInstance();
         restaurantService = RestaurantService.getInstance();
         customerService = CustomerService.getInstance();

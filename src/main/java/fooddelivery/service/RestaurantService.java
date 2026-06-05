@@ -20,7 +20,7 @@ public class RestaurantService {
     private final OrderRepository orderRepo;
     private final AuditService auditService;
 
-    // TreeMap - colectie sortata dupa ID
+    //colectie sortata dupa id
     private final TreeMap<Integer, Restaurant> restaurantCache = new TreeMap<>();
 
     private RestaurantService() {
@@ -74,7 +74,7 @@ public class RestaurantService {
     }
 
     public List<MenuItem> getMenu(int restaurantId) {
-        getRestaurant(restaurantId); // validate exists
+        getRestaurant(restaurantId);
         List<MenuItem> menu = menuItemRepo.findByRestaurantId(restaurantId);
         auditService.log("VIZUALIZARE_MENIU");
         return menu;

@@ -33,13 +33,13 @@ public class ReviewService {
         if (rating < 1 || rating > 5) throw new InvalidInputException("Rating-ul trebuie sa fie intre 1 si 5.");
         if (comment == null || comment.trim().isEmpty()) throw new InvalidInputException("Comentariul nu poate fi gol.");
 
-        customerService.getCustomer(customerId); // validate
-        restaurantService.getRestaurant(restaurantId); // validate
+        customerService.getCustomer(customerId);
+        restaurantService.getRestaurant(restaurantId);
 
         Review review = new Review(customerId, restaurantId, rating, comment.trim());
         reviewRepo.save(review);
 
-        // Update restaurant average rating
+        //update restaurant dupa rating
         double avgRating = reviewRepo.getAverageRating(restaurantId);
         restaurantRepo.updateRating(restaurantId, avgRating);
 

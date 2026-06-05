@@ -4,10 +4,7 @@ import java.io.InputStream;
 import java.nio.charset.StandardCharsets;
 import java.sql.*;
 
-/**
- * Singleton pentru conexiunea la baza de date MySQL (Docker).
- * Initializeaza schema la prima conectare.
- */
+
 public class DatabaseConnection {
     private static DatabaseConnection instance;
     private Connection connection;

@@ -6,10 +6,7 @@ import java.io.PrintWriter;
 import java.time.LocalDateTime;
 import java.time.format.DateTimeFormatter;
 
-/**
- * Serviciu singleton de audit - scrie actiunile executate intr-un fisier CSV.
- * Format: nume_actiune,timestamp (ISO-8601)
- */
+
 public class AuditService {
     private static AuditService instance;
     private static final String AUDIT_FILE = "audit.csv";

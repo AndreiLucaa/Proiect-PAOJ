@@ -18,7 +18,6 @@ public class OrderService {
     private final RestaurantService restaurantService;
     private final AuditService auditService;
 
-    // Map - colectie pentru lookup rapid dupa ID
     private final Map<Integer, Order> orderCache = new HashMap<>();
 
     private OrderService() {

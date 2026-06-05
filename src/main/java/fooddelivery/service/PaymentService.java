@@ -25,7 +25,6 @@ public class PaymentService {
     public Payment processPayment(int orderId, PaymentMethod method) {
         Order order = orderService.getOrder(orderId);
 
-        // Check if payment already exists
         Payment existing = paymentRepo.findByOrderId(orderId);
         if (existing != null) throw new InvalidInputException("Plata pentru comanda #" + orderId + " a fost deja procesata.");
 
@@ -33,7 +32,6 @@ public class PaymentService {
         payment.complete();
         paymentRepo.save(payment);
 
-        // Update order to confirmed
         if (order.getStatus() == OrderStatus.PENDING) {
             orderService.updateOrderStatus(orderId, OrderStatus.CONFIRMED);
         }

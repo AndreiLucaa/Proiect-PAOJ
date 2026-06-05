@@ -13,7 +13,7 @@ public class CustomerService {
     private final CustomerRepository customerRepo;
     private final AuditService auditService;
 
-    // TreeSet - colectie sortata dupa nume (Comparator)
+    //colectie sortata dupa nume
     private final TreeSet<Customer> customerCache = new TreeSet<>(Comparator.comparing(Customer::getName));
 
     private CustomerService() {

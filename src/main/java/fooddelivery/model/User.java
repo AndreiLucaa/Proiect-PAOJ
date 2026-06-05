@@ -1,9 +1,6 @@
 package fooddelivery.model;
 
-/**
- * Clasa abstracta de baza pentru utilizatori (Customer, Courier).
- * Demonstreaza mostenire si polimorfism.
- */
+
 public abstract class User implements Displayable {
     protected int id;
     protected String name;
